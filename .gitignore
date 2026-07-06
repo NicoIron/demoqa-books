@@ -1,7 +1,12 @@
 node_modules/
 dist/
 .features-gen/
-reports/
 test-results/
 playwright-report/
 .env
+
+# Ignorar el reporte "actual" que se regenera en cada ejecución,
+# pero SI subir el historial guardado en reports/history/
+reports/html-report/
+reports/results.json
+reports/cucumber-report.html
