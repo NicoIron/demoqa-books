@@ -35,12 +35,15 @@ npx playwright install --with-deps chromium
 ## Datos de prueba (precondición)
 
 El escenario "Login exitoso" requiere un usuario **previamente creado** en
-`https://demoqa.com/register`. Antes de ejecutar la suite por primera vez:
+`https://demoqa.com/register`. El usuario de prueba ya utilizado en esta suite es:
 
-1. Ir a `https://demoqa.com/register`.
-2. Crear un usuario con las credenciales definidas en `test-data/users.json`
-   (`validUser.username` / `validUser.password`), o actualizar ese archivo con
-   un usuario que ya exista en el sitio.
+- **Usuario:** `nicoNov`
+- **Contraseña:** definida en `test-data/users.json` (`validUser.password`)
+
+Si quieres usar tu propio usuario:
+1. Ve a `https://demoqa.com/register` y crea una cuenta.
+2. Actualiza `validUser.username` y `validUser.password` en `test-data/users.json`
+   con esos datos.
 
 > Nota: la creación de usuarios no está automatizada intencionalmente.
 > Ver justificación en `docs/FEASIBILITY-NEW-USER.md`.
@@ -59,10 +62,15 @@ npm run test:staging
 npm run report
 ```
 
+> **Nota sobre estabilidad:** `demoqa.com` es un sitio demo público y en ocasiones
+> responde con lentitud o inconsistencia bajo pruebas automatizadas concurrentes.
+> Si algún escenario falla de forma aislada, se recomienda reintentar con:
+> `npx playwright test --workers=1 --grep @login`
+
 ## Reportes y evidencias
 Tras cada ejecución se generan automáticamente en `reports/`:
 - `html-report/` — reporte HTML interactivo de Playwright (incluye capturas y video
-  en fallos, y trazas para depuración).
+  en fallos, y trazas para depuración). Se abre con `npm run report`.
 - `results.json` — resultado en formato JSON.
 - `cucumber-report.html` — reporte en formato Cucumber/Gherkin.
 
@@ -82,6 +90,6 @@ Tras cada ejecución se generan automáticamente en `reports/`:
 |---|-----------|---------|
 | 1 | Login exitoso con usuario válido previamente creado | `login.feature` |
 | 2 | Login fallido con credenciales inválidas | `login.feature` |
-| 3 | Búsqueda de libro con palabra clave existente ("ISTQB Fundamentals") | `bookSearch.feature` |
+| 3 | Búsqueda de libro con palabra clave existente ("Git Pocket Guide") | `bookSearch.feature` |
 | 4 | Búsqueda de libro con palabra clave inexistente | `bookSearch.feature` |
 | 5 | Estudio de factibilidad para "New User" | `docs/FEASIBILITY-NEW-USER.md` (no automatizado, ver justificación) |
