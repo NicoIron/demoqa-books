@@ -1,0 +1,20 @@
+{
+  "name": "qa-automation-demoqa-books",
+  "version": "1.0.0",
+  "description": "Suite de automatización web sobre demoqa.com/books usando Playwright + TypeScript + BDD (Gherkin) y Page Object Model.",
+  "scripts": {
+    "test:bdd": "npm run bdd:generate && playwright test",
+    "bdd:generate": "bddgen",
+    "report": "playwright show-report",
+    "test:qa": "cross-env TEST_ENV=qa npm run test:bdd",
+    "test:staging": "cross-env TEST_ENV=staging npm run test:bdd"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.0",
+    "@types/node": "^20.14.0",
+    "cross-env": "^7.0.3",
+    "playwright": "1.55.0",
+    "playwright-bdd": "9.2.0",
+    "typescript": "^5.5.0"
+  }
+}

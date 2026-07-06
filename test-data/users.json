@@ -1,0 +1,14 @@
+{
+  "validUser": {
+    "username": "nicoNov",
+    "password": "$David23*$"
+  },
+  "invalidUser": {
+    "username": "usuario_no_existe",
+    "password": "clave_incorrecta"
+  },
+  "searchKeywords": {
+    "existing": "Git Pocket Guide",
+    "nonExisting": "xyzNoExisteEsteLibro123"
+  }
+}
