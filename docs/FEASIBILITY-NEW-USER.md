@@ -1,48 +1,58 @@
 # Estudio de factibilidad de automatización: funcionalidad "New User"
 
 ## Objetivo
-Determinar si la funcionalidad de registro de nuevo usuario (`https://demoqa.com/register`)
-es candidata viable para incorporarse a la suite de automatización actual.
+Analizar si me conviene automatizar el registro de nuevo usuario (`https://demoqa.com/register`)
+dentro de mi suite de automatización actual.
 
 ## Conclusión
-**No se recomienda automatizar "New User" en esta fase**, sino incluirla en un backlog
-de siguiente iteración una vez mitigados los riesgos descritos abajo. Se recomienda
-mantenerla como prueba manual exploratoria por ahora.
+**Decidí no automatizar "New User" en esta fase.** Prefiero dejarla como prueba manual
+o como smoke test por ahora, y evaluarla de nuevo más adelante cuando resuelva los
+riesgos que explico abajo.
 
 ## Justificación
 
-### 1. Riesgos identificados
-- **Dependencia de datos únicos**: el formulario de registro exige `First Name`,
-  `Last Name`, `User Name` y `Password`, y falla si el `User Name` ya existe. Esto obliga
-  a generar datos únicos en cada ejecución (timestamps, UUID), lo cual añade complejidad
-  y reduce la reproducibilidad de los resultados si no se gestiona correctamente.
-- **Estado compartido con el escenario de Login**: los casos de "Login exitoso" de esta
-  misma suite dependen de un usuario válido *previamente creado*. Si "New User" se
-  automatiza sin aislamiento de datos, podría generar acoplamiento entre suites
-  (una prueba crea el usuario que otra prueba de login espera encontrar), rompiendo
-  el principio de independencia entre pruebas.
-- **Falta de mecanismo de limpieza (teardown)**: demoqa no expone una API pública para
-  eliminar usuarios de prueba. Cada ejecución dejaría datos residuales en el sistema,
-  lo cual no es sostenible en ejecuciones frecuentes (CI/CD) contra un ambiente compartido.
-- **Validaciones adicionales no cubiertas por el alcance actual**: el formulario incluye
-  validación de fortaleza de contraseña y captura de errores no estandarizados, lo que
-  requeriría casos adicionales (fuera del alcance de las 4 asignaciones definidas).
+### 1. Riesgos que identifiqué
+- **Necesito datos únicos en cada corrida**: el formulario de registro pide `First Name`,
+  `Last Name`, `User Name` y `Password`, y falla si el `User Name` ya existe. Esto me
+  obligaría a generar datos distintos cada vez que corro la prueba, lo cual complica el
+  proyecto y hace más difícil repetir los mismos resultados si no lo manejo bien.
+- **Si uso datos aleatorios, pierdo el rastro de qué usuario se creó**: existen
+  librerías (como Faker) que generan nombres, usuarios y contraseñas al azar para
+  evitar que choquen con usuarios ya existentes. El problema es que si no guardo en
+  algún lado (un log o el reporte) qué datos se generaron en cada corrida, **después
+  no tengo forma de saber qué usuario quedó creado en el sistema**. Eso me complica
+  mucho investigar un fallo, y me impide revisar o borrar manualmente esos usuarios
+  más adelante.
+- **Se me puede mezclar con la prueba de Login**: mis casos de "Login exitoso" ya
+  dependen de un usuario que creé antes a mano. Si automatizo "New User" sin cuidar
+  bien los datos, corro el riesgo de que una prueba cree usuarios que interfieran con
+  los que usa la prueba de login, y que una dependa de la otra sin que yo lo quiera.
+- **No hay forma de borrar lo que se crea**: demoqa no tiene una opción para eliminar
+  usuarios de prueba desde fuera de la página. Cada vez que corra esta prueba, quedaría
+  un usuario nuevo guardado en el sistema para siempre. Si además no sé qué usuario fue
+  (por el punto anterior), esos datos se van acumulando sin que yo pueda hacer nada al respecto.
+- **El formulario tiene validaciones que no cubrí**: por ejemplo, exige que la
+  contraseña tenga cierta complejidad, y no sé exactamente cómo se comporta con datos
+  inválidos. Cubrir eso bien me tomaría casos adicionales que no estaban pedidos en
+  esta primera entrega.
 
-### 2. Dependencias
-- Requiere una estrategia de generación de datos únicos (por ejemplo,
-  `new_user_${Date.now()}`).
-- Requiere definir una política de aislamiento de ambiente (idealmente un ambiente
-  de pruebas dedicado y no un sitio demo público compartido con otros equipos/usuarios).
-- Requiere acordar con el equipo si se acepta la acumulación de usuarios de prueba en
-  el sistema o si se prioriza construir/solicitar un mecanismo de limpieza.
+### 2. Qué se necesitaría para poder automatizarla
+- Generar datos que no solo sean únicos, sino que yo pueda identificar después. Por
+  ejemplo, usar un nombre con fecha y hora (`qa_20260706153000`) en vez de algo
+  totalmente aleatorio, o si uso una librería de datos aleatorios, guardar siempre
+  esos datos en el reporte de la prueba para poder consultarlos luego.
+- Contar con un ambiente de pruebas propio, en vez de usar el sitio demo público que
+  usan otras personas al mismo tiempo.
+- Tener alguna forma de limpiar los usuarios que se van creando (una API, acceso a
+  base de datos, o que alguien resetee el ambiente cada cierto tiempo).
 
-### 3. Cuándo sí aplicaría
-La automatización de "New User" sí sería recomendable una vez que:
-1. Exista una forma de generar datos verdaderamente únicos por ejecución.
-2. Se cuente con un ambiente de pruebas aislado (no el sitio demo público).
-3. Se defina una estrategia de limpieza de datos (API, base de datos de prueba, o reseteo periódico).
+### 3. Cuándo sí la automatizaría
+Automatizaría "New User" cuando:
+1. Pueda generar datos únicos que además pueda identificar después de la ejecución en DB o atraves de una API con verbo GET.
+2. Tenga un ambiente de pruebas separado, no el sitio público.
+3. Exista alguna forma de borrar los datos que se van creando.
 
-## Alcance actual recomendado
-Mantener el foco de la suite automatizada en los escenarios de bajo riesgo y alto valor
-ya cubiertos: login (positivo/negativo) y búsqueda de libros (con/sin resultados), que
-no generan datos persistentes ni dependen de aislamiento entre ejecuciones.
+## Qué decidí priorizar por ahora
+Enfocar la suite en los casos que se solicitaron : login (correcto e incorrecto) y búsqueda
+de libros (con y sin resultados). Estos no crean datos permanentes ni dependen de que
+otras pruebas se ejecuten antes, así que son más seguros de automatizar en este momento.
